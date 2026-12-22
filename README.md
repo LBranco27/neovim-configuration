@@ -1,0 +1,101 @@
+# Neovim
+
+Start `nvim` in a Git worktree to resume its files. Use `nvim path/to/file` to
+open a file directly and leave the saved session alone. The leader is `Space`.
+Press it and pause to see WhichKey.
+
+## Find and navigate
+
+| Keys | Action |
+| --- | --- |
+| `Space ft` | Search the project for `TODO`, `FIXME` and `HACK` |
+| `Space fT` | Find Git files (previously `Space ft`) |
+| `Space fr` / `Space fm` | Recent project files / tracked files changed against `HEAD` |
+| `Space fs` / `Space fR` | Workspace symbols / resume the last Telescope picker |
+| `Space ff` / `Space fg` / `Space fG` | Find files / live grep / grep the current directory or selected tree node |
+| `Space e` / `Space fd` | Show line diagnostics / list workspace diagnostics |
+| `Space td` / `Space ti` / `Space tz` | Toggle inline diagnostic text / buffer inlay hints / zen mode |
+| `Space gw` | Choose a Git worktree and open its file picker in a new tab |
+| `Space gh` | Send hunks to quickfix; use `]q` and `[q` across files |
+| `]c` / `[c` | Next / previous hunk in this file |
+
+In languages with Tree-sitter queries, select a function with `vaf` or its
+body with `vif`. Use `vac` and `vic` for classes. `Space jnf` and `Space jpf`
+jump to the next and previous function start. Replace `f` with `c` for classes,
+or use uppercase `F` and `C` for ends.
+
+`Space do` steps over in DAP. `Space tn`, `Space tf` and `Space ts` run the
+nearest Python test, run file tests and toggle the test summary. `Space t`
+still toggles the tree after the mapping timeout because it shares a prefix
+with these keys and the Git toggles `Space tb` and `Space tw`.
+
+## Review edits
+
+1. Save any edits you want in the baseline. Press `Space As` and wait for
+   “Snapshot ready”. This replaces the in-memory snapshot for this worktree.
+2. Open Claude with `F11` or OpenCode with `F12`. `Ctrl-a` keeps the existing
+   agent routing. `Space Ac` drafts the selection or current line plus overlapping
+   diagnostics in the visible agent terminal. If both are visible, the last
+   toggled agent wins. Check the draft before submitting it.
+3. Press `Space Ar` to see disk changes since the snapshot in a read-only
+   diff tab. `Space Ad` compares the working tree to `HEAD`, including
+   non-ignored untracked files. Close the review with `:tabclose`.
+
+Snapshots include prior dirty files, so you can see subsequent changes to the
+same lines. They capture changes by **time**, including edits from other tools
+or people. Unsaved text and staging-only differences are outside the comparison.
+The snapshot is lost on exit. It creates no stash, commit or index entry.
+Local copies are limited to 500 paths, 1 MiB per text file and 12 MiB total.
+The review flags skipped files and limits large diffs. For OpenCode status,
+connect the plugin through `Ctrl-x` (the OpenCode picker). `F12` alone toggles
+the terminal. Claude status depends on terminal progress reports.
+
+## Godot
+
+Open a file under `project.godot`. Run the Godot editor for the same project
+to provide GDScript LSP on localhost (`GDScript_Port`, default `6005`).
+Neovim retries while scripts are waiting. The Godot debugger uses port `6006`.
+
+| Keys | Action |
+| --- | --- |
+| `Space Ga` | Follow explicit `res://` script references between `.tscn` and `.gd` files |
+| `Space Gp` / `Space Gr` | Run the saved project / current `.tscn` with `godot` |
+| `Space Gs` / `Space Gg` / `Space Gf` | Find scenes / scripts / resources and shaders |
+| `Space Gd` | Open stable Godot docs for the class name under the cursor |
+
+Run one instance at a time. On exit, messages with `res://file:line` locations
+open in quickfix. Use `:cclose` to dismiss. Saving GDScript runs `gdlint` and
+formats asynchronously with `gdformat`. Scene files are excluded from automatic
+formatting. Lua and Python use StyLua and Ruff; other buffers can use LSP formatting.
+
+## Sessions and maintenance
+
+Interactive launches without file arguments save and restore project files,
+tabs, split layout and cursors. Only readable, listed files under the launch
+worktree are included. Terminals and unsaved contents are excluded. Sessions
+are local JSON files under `stdpath('state')`, named `project-<hash>.json`.
+Use `:ProjectSave` and `:ProjectRestore` manually in the launch worktree.
+For recovery, launch with a file argument, arrange the files and run `:ProjectSave`.
+
+This configuration targets Neovim 0.13 on Linux. Keep `git`, `rg`, a C compiler
+and the Tree-sitter CLI available. Use `:InstallParsers` after setup. Use
+`:Mason` to manage `lua-language-server`, `pyright`, `ruff`, `gdtoolkit`,
+`jdtls` and `typescript-language-server`. New Java files attach on first save.
+Python debugging needs `debugpy` in the configured Python environment.
+
+Use `:Lazy profile` to inspect startup and `:ConformInfo` to check formatters.
+NvimTree ignores Git object and generated directories; `:NvimTreeRefresh`
+forces a refresh. Large files skip highlighting, completion and diagnostics.
+Commits on the same branch leave LSP clients running. On a named branch
+change the current buffer's clients restart when the buffer or editor regains focus.
+
+`:UpdateAll` starts plugin, registry and parser updates. Check each job for
+errors. Mason's registry refresh leaves installed tools at their existing
+versions. To roll back plugin changes, restore the desired `lazy-lock.json`
+from version control, then run `:Lazy restore` and restart. For configuration
+recovery, use `nvim --clean` and restore `init.vim`, `lua/` and the filetype
+scripts from the same revision after saving local edits.
+
+`init.vim` loads `lua/core/`. Plugin specifications live in `lua/plugins/`,
+editor workflows in `lua/features/`, and language setup in `lua/languages/`
+and `ftplugin/`. See [best_commands.txt](best_commands.txt) for command reminders.

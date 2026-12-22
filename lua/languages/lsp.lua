@@ -1,14 +1,8 @@
 local capabilities = vim.lsp.protocol.make_client_capabilities()
-local cmp_nvim_lsp_ok, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
-if cmp_nvim_lsp_ok then
-	-- cmp-nvim-lsp returns only textDocument.completion; merge it with the base
-	-- capabilities so we keep general.positionEncodings and other defaults.
-	capabilities = vim.tbl_deep_extend("force", capabilities, cmp_nvim_lsp.default_capabilities())
-end
+capabilities = vim.tbl_deep_extend("force", capabilities, require("cmp_nvim_lsp").default_capabilities())
 capabilities.general = capabilities.general or {}
 capabilities.general.positionEncodings = { "utf-16" }
--- Tell servers about files changed outside Neovim (git stash, checkout). Off by
--- default on Linux; with inotify-tools installed Neovim watches through inotifywait.
+-- Notify servers about external file changes without restarting on every commit.
 capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true
 
 local function on_attach(client, bufnr)
@@ -36,29 +30,9 @@ vim.lsp.config("*", {
 	capabilities = capabilities,
 })
 
-vim.lsp.config("ruff", {
-	capabilities = capabilities,
-	on_attach = function(client, bufnr)
-		on_attach(client, bufnr)
-		client.server_capabilities.completionProvider = nil
-	end,
-})
-
-vim.lsp.config("pyright", {
-	capabilities = capabilities,
-	on_attach = on_attach,
-	settings = {
-		python = {
-			analysis = {
-				autoImportCompletions = true,
-				typeCheckingMode = "basic",
-			},
-		},
-	},
-})
+require("languages.python").setup(on_attach)
 
 vim.lsp.config("lua_ls", {
-	capabilities = capabilities,
 	on_attach = on_attach,
 	settings = {
 		Lua = {
@@ -71,32 +45,11 @@ vim.lsp.config("lua_ls", {
 	},
 })
 
-vim.lsp.config("gdscript", {
-	capabilities = capabilities,
-	on_attach = on_attach,
-	filetypes = { "gdscript" },
-})
-
-vim.lsp.config("ts_ls", {
-	capabilities = capabilities,
-	on_attach = on_attach,
-})
-
-vim.lsp.config("rust_analyzer", {
-	capabilities = capabilities,
-	on_attach = on_attach,
-})
-
-vim.lsp.config("gitlab_duo", {
-	capabilities = capabilities,
-})
-
-vim.lsp.enable("ruff")
-vim.lsp.enable("pyright")
-vim.lsp.enable("lua_ls")
-vim.lsp.enable("gdscript")
-vim.lsp.enable("ts_ls")
-vim.lsp.enable("rust_analyzer")
+for _, name in ipairs({ "gdscript", "ts_ls", "rust_analyzer" }) do
+	vim.lsp.config(name, { on_attach = on_attach })
+end
+-- Godot hosts its own server; languages.godot reconnects when it is available.
+vim.lsp.enable({ "lua_ls", "ts_ls", "rust_analyzer" })
 
 -- Disable tvm_ffi_navigator (Apache TVM FFI): ffi-navigator is not installed.
 -- Override its filetypes so it can never auto-start, even if re-enabled later.

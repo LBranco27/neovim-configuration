@@ -1,4 +1,9 @@
 vim.opt.wrap = false
+vim.opt.autoread = true
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+vim.g.doge_doc_standard_python = "google"
+vim.g.doge_enable = 1
 vim.opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr-o:hor20,a:blinkwait500-blinkoff500-blinkon500-Cursor"
 vim.opt.number = true
 vim.opt.relativenumber = true

@@ -2,11 +2,11 @@
 let mapleader = ' '
 let maplocalleader = ' '
 
-" Plugins (lazy.nvim)
-lua require('plugins')
-
-" Config
-lua require('branco/')
+lua require('core.options')
+lua require('core.plugins')
+lua require('core.keymaps')
+lua require('core.autocmds')
+lua require('core.sessions')
 
 " C-z scrolling
 nnoremap <C-u> <C-u>zz

@@ -5,13 +5,24 @@ vim.keymap.set("n", "<leader>t", function()
 	require("nvim-tree.api").tree.toggle({ find_file = true })
 end, { desc = "Toggle file tree" })
 
-vim.api.nvim_create_autocmd("VimEnter", {
-	callback = function()
-		require("nvim-tree.api").tree.open()
-		vim.cmd.wincmd("p")
-	end,
-})
-vim.keymap.set("n", "<leader>do", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+local virtual_text
+vim.keymap.set("n", "<leader>td", function()
+	local current = vim.diagnostic.config().virtual_text
+	if current then
+		virtual_text = current
+	end
+	vim.diagnostic.config({ virtual_text = not current and (virtual_text or true) })
+end, { desc = "Toggle inline diagnostics" })
+vim.keymap.set("n", "<leader>ti", function()
+	local filter = { bufnr = 0 }
+	vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+end, { desc = "Toggle buffer inlay hints" })
+vim.keymap.set("n", "<leader>tz", function()
+	Snacks.zen()
+end, { desc = "Toggle distraction-free mode" })
+vim.keymap.set("n", "<leader>fd", function()
+	vim.diagnostic.setqflist({ open = true })
+end, { desc = "Workspace diagnostics" })
 vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 vim.keymap.set("n", "<leader>ww", function()
 	vim.wo.wrap = not vim.wo.wrap
@@ -22,3 +33,7 @@ vim.keymap.set("n", "<leader>u", function()
 end, { desc = "Undotree" })
 vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
 vim.keymap.set("t", "<C-[>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
+
+require("features.search")
+require("features.review").setup()
+require("languages.godot").setup()

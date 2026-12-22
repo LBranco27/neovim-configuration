@@ -20,11 +20,40 @@ return {
 			end
 			require("nvim-tree").setup({
 				on_attach = on_attach,
-				view = { width = 35 },
+				view = {
+					width = function()
+						return math.max(20, math.min(45, math.floor(vim.o.columns * 0.23)))
+					end,
+				},
+				hijack_netrw = false,
+				disable_netrw = true,
 				renderer = { group_empty = true },
 				filters = { dotfiles = false },
-				git = { enable = true, timeout = 4000 },
+				git = { enable = true },
+				filesystem_watchers = {
+					-- Keep the default exclusions and avoid a redraw per Git object directory.
+					ignore_dirs = {
+						"/.ccls-cache",
+						"/build",
+						"/node_modules",
+						"/target",
+						"/.zig-cache",
+						[[/\.git/objects\(/\|$\)]],
+						[[/\.godot\(/\|$\)]],
+						[[/dist\(/\|$\)]],
+						[[/generated\(/\|$\)]],
+						[[/\.venv\(/\|$\)]],
+					},
+				},
 				actions = { open_file = { quit_on_open = false } },
+			})
+			vim.api.nvim_create_autocmd("VimResized", {
+				callback = function()
+					local tree = require("nvim-tree.api").tree
+					if tree.is_visible() then
+						tree.resize()
+					end
+				end,
 			})
 		end,
 	},
@@ -50,11 +79,31 @@ return {
 				},
 				sections = {
 					lualine_a = { "mode" },
-					lualine_b = { "diagnostics" },
+					lualine_b = {
+						function()
+							return vim.b.gitsigns_head or ""
+						end,
+						{
+							"diff",
+							source = function()
+								local s = vim.b.gitsigns_status_dict
+								if s then
+									return { added = s.added, modified = s.changed, removed = s.removed }
+								end
+							end,
+						},
+						"diagnostics",
+					},
 					lualine_c = { "filename" },
 					lualine_x = { "encoding", "fileformat", "filesize" },
 					lualine_y = { "progress" },
 					lualine_z = {
+						function()
+							return vim.g.claude_activity and "Claude: " .. vim.g.claude_activity or ""
+						end,
+						function()
+							return vim.g.opencode_activity and "OC: " .. vim.g.opencode_activity or ""
+						end,
 						{
 							function()
 								local ok, opencode = pcall(require, "opencode")
@@ -72,6 +121,7 @@ return {
 					lualine_y = {},
 					lualine_z = {},
 				},
+				winbar = { lualine_c = { require("features.scope").current } },
 				tabline = {},
 				extensions = {},
 			})
@@ -85,6 +135,17 @@ return {
 			require("snacks").setup({
 				input = { enabled = true },
 				terminal = { enabled = true },
+				bigfile = {
+					enabled = true,
+					setup = function(ctx)
+						vim.diagnostic.enable(false, { bufnr = ctx.buf })
+						vim.b[ctx.buf].completion = false
+						vim.b[ctx.buf].snacks_indent = false
+						vim.bo[ctx.buf].syntax = ""
+					end,
+				},
+				indent = { enabled = true, animate = { enabled = false } },
+				zen = { enabled = true },
 			})
 		end,
 	},
@@ -94,6 +155,16 @@ return {
 		config = function()
 			require("which-key").setup({
 				win = { border = "rounded" },
+				spec = {
+					{ "<leader>f", group = "Find" },
+					{ "<leader>g", group = "Git" },
+					{ "<leader>h", group = "Hunks" },
+					{ "<leader>d", group = "Debug" },
+					{ "<leader>j", group = "Code jumps" },
+					{ "<leader>G", group = "Godot" },
+					{ "<leader>A", group = "Agent review" },
+					{ "<leader>t", group = "Tree, toggles and tests" },
+				},
 			})
 		end,
 	},

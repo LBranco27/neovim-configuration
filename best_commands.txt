@@ -1,4 +1,16 @@
-:PackerUpdate
-:Mason
-:PlugUpdate
-:PluginUpdate
+:Lazy profile           Inspect startup and plugin load times
+:Lazy restore           Restore installed plugins to lazy-lock.json
+:Mason                  Manage language servers, linters and formatters
+:MasonUpdate            Refresh the Mason registry
+:InstallParsers         Install missing parsers and highlight queries
+:TSUpdate               Update installed parsers
+:UpdateAll              Start Lazy update, MasonUpdate and TSUpdate (can change pins)
+:checkhealth vim.lsp    Inspect server configuration and attached clients
+:lsp restart            Restart clients attached to the current buffer
+:ConformInfo            Inspect formatting tools and the log
+:ProjectSave            Save the current Git project's file layout
+:ProjectRestore         Reopen the saved layout
+:NvimTreeRefresh        Refresh the explorer manually
+
+Space ft searches for TODO, FIXME and HACK. Space fT lists Git files.
+See README.md for navigation, review, sessions and Godot.

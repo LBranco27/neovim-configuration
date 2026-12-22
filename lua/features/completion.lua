@@ -1,14 +1,14 @@
-local cmp_ok, cmp = pcall(require, "cmp")
-local luasnip_ok, luasnip = pcall(require, "luasnip")
-local lspkind_ok, lspkind = pcall(require, "lspkind")
-
-if not (cmp_ok and luasnip_ok and lspkind_ok) then
-	return
-end
+local cmp = require("cmp")
+local luasnip = require("luasnip")
+local lspkind = require("lspkind")
+local default_enabled = require("cmp.config.default")().enabled
 
 luasnip.config.setup({})
 
 cmp.setup({
+	enabled = function()
+		return vim.b.completion ~= false and default_enabled()
+	end,
 	snippet = {
 		expand = function(args)
 			luasnip.lsp_expand(args.body)

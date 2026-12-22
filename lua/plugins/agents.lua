@@ -155,6 +155,122 @@ local function toggle_claude()
 	execute_without_focus("ClaudeCode")
 end
 
+-- Draft in the selected terminal. Submission always stays with the user.
+local function send_context()
+	local file = vim.api.nvim_buf_get_name(0)
+	if vim.bo.buftype ~= "" or file == "" or vim.bo.filetype == "bigfile" then
+		return vim.notify("Select code in a regular file first")
+	end
+	local mode = vim.fn.mode()
+	local first, last = vim.fn.line("."), vim.fn.line(".")
+	local lines
+	if mode == "v" or mode == "V" or mode == "\22" then
+		first, last = math.min(first, vim.fn.line("v")), math.max(last, vim.fn.line("v"))
+		lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
+	else
+		lines = { vim.api.nvim_get_current_line() }
+	end
+	local context = { ("%s:%d-%d"):format(vim.fn.fnamemodify(file, ":."), first, last), table.concat(lines, "\n") }
+	for _, diagnostic in ipairs(vim.diagnostic.get(0)) do
+		if diagnostic.lnum < last and (diagnostic.end_lnum or diagnostic.lnum) >= first - 1 then
+			table.insert(
+				context,
+				("L%d %s: %s"):format(diagnostic.lnum + 1, diagnostic.source or "diagnostic", diagnostic.message)
+			)
+		end
+	end
+	local text = table.concat(context, "\n"):gsub("[%z\1-\9\11-\31\127]", " ")
+	if #text > 32000 then
+		return vim.notify("Select less than 32 KB of context")
+	end
+	if current_agent() == "claude" then
+		local buf = get_claude_terminal_bufnr()
+		if not is_buffer_visible(buf) then
+			return vim.notify("Open Claude with F11 first")
+		end
+		return_to_claude_chat(buf, function()
+			require("claudecode.terminal").send_to_terminal(text, { submit = false })
+		end)
+	else
+		local term = require("snacks.terminal").get(opencode_cmd, { create = false })
+		if not term or not is_buffer_visible(term.buf) then
+			return vim.notify("Open OpenCode with F12 first")
+		end
+		vim.api.nvim_chan_send(vim.bo[term.buf].channel, "\27[200~" .. text .. "\27[201~")
+	end
+end
+
+local function setup_status()
+	local statuses = {}
+	vim.api.nvim_create_autocmd("User", {
+		pattern = {
+			"OpencodeEvent:session.status",
+			"OpencodeEvent:session.execution.started",
+			"OpencodeEvent:session.execution.failed",
+			"OpencodeEvent:permission.*",
+			"OpencodeEvent:question.*",
+			"OpencodeEvent:global.disposed",
+			"OpencodeEvent:server.instance.disposed",
+		},
+		callback = function(args)
+			local event = args.data.event
+			local data = event.data or {}
+			local id = data.sessionID or "current"
+			local status = data.status and data.status.type
+			local state = vim.g.opencode_activity
+			if event.type:match("%.disposed$") then
+				statuses = {}
+				state = nil
+			elseif event.type:match("%.asked$") then
+				statuses[id] = "input"
+			elseif event.type == "session.execution.failed" then
+				statuses[id] = nil
+				state = "failed"
+			elseif status == "idle" and statuses[id] then
+				statuses[id] = nil
+				state = "done"
+			elseif status == "busy" and statuses[id] == "input" then
+				return
+			elseif
+				status == "busy"
+				or status == "retry"
+				or event.type:match("%.replied$")
+				or event.type:match("%.rejected$")
+				or event.type == "session.execution.started"
+			then
+				statuses[id] = "busy"
+			end
+			for _, value in pairs(statuses) do
+				if value == "input" then
+					state = value
+					break
+				end
+				state = value
+			end
+			if state ~= vim.g.opencode_activity then
+				vim.g.opencode_activity = state
+				vim.cmd.redrawstatus()
+			end
+		end,
+	})
+	-- Claude Code can emit the standard terminal progress sequence (OSC 9;4).
+	vim.api.nvim_create_autocmd("TermRequest", {
+		callback = function(args)
+			local code = (args.data.sequence or ""):match("]9;4;(%d)")
+			if code and args.buf == get_claude_terminal_bufnr() then
+				vim.g.claude_activity = ({
+					["0"] = "done",
+					["1"] = "busy",
+					["2"] = "failed",
+					["3"] = "busy",
+					["4"] = "input",
+				})[code]
+				vim.cmd.redrawstatus()
+			end
+		end,
+	})
+end
+
 local function route_to_agent()
 	if current_agent() == "claude" then
 		if not get_claude_terminal_state().open then
@@ -206,6 +322,13 @@ return {
 				},
 			}
 			vim.o.autoread = true
+			setup_status()
+			vim.keymap.set(
+				{ "n", "x" },
+				"<leader>Ac",
+				send_context,
+				{ desc = "Draft code and diagnostics in active agent" }
+			)
 
 			vim.keymap.set({ "n", "x" }, "<C-a>", route_to_agent, { desc = "Send to active agent" })
 			vim.keymap.set({ "n", "t" }, "<F11>", toggle_claude, { desc = "Toggle Claude Code" })
