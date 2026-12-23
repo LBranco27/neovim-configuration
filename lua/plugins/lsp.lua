@@ -1,11 +1,16 @@
 return {
-	{ "williamboman/mason.nvim", build = ":MasonUpdate", opts = {} },
+	{ "mason-org/mason.nvim", build = ":MasonUpdate", opts = {} },
 	{
 		"neovim/nvim-lspconfig",
-		dependencies = { "williamboman/mason.nvim", "hrsh7th/cmp-nvim-lsp" },
+		dependencies = { "mason-org/mason.nvim", "hrsh7th/cmp-nvim-lsp" },
 		config = function()
 			require("languages.lsp")
 		end,
+	},
+	{
+		"folke/lazydev.nvim",
+		ft = "lua",
+		opts = { library = { { path = "snacks.nvim", words = { "Snacks" } } } },
 	},
 	-- ftplugin/java.lua loads this on attachment without replaying FileType.
 	{ "mfussenegger/nvim-jdtls", lazy = true },
@@ -14,7 +19,13 @@ return {
 		event = { "BufReadPre", "BufNewFile" },
 		cmd = "ConformInfo",
 		opts = {
-			formatters_by_ft = { python = { "ruff_format" }, lua = { "stylua" }, gdscript = { "gdformat" } },
+			-- A project's Prettier config takes precedence over this width.
+			formatters = { prettier = { prepend_args = { "--tab-width", "4", "--config-precedence", "prefer-file" } } },
+			formatters_by_ft = {
+				python = { "ruff_organize_imports", "ruff_format" },
+				lua = { "stylua" },
+				gdscript = { "gdformat" },
+			},
 			format_after_save = function(buf)
 				if vim.bo[buf].filetype == "bigfile" or vim.api.nvim_buf_get_name(buf):lower():match("%.tscn$") then
 					return
@@ -22,6 +33,11 @@ return {
 				return { lsp_format = "fallback" }
 			end,
 		},
+		init = function()
+			vim.api.nvim_create_user_command("Prettier", function()
+				require("conform").format({ formatters = { "prettier" }, async = true })
+			end, { desc = "Format buffer with Prettier" })
+		end,
 	},
 	{
 		"mfussenegger/nvim-lint",

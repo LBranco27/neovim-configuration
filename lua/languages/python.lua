@@ -1,14 +1,12 @@
 local M = {}
 
-function M.setup(on_attach)
+function M.setup()
 	vim.lsp.config("ruff", {
-		on_attach = function(client, bufnr)
-			on_attach(client, bufnr)
+		on_attach = function(client)
 			client.server_capabilities.completionProvider = nil
 		end,
 	})
 	vim.lsp.config("pyright", {
-		on_attach = on_attach,
 		settings = {
 			python = { analysis = { autoImportCompletions = true, typeCheckingMode = "basic" } },
 		},

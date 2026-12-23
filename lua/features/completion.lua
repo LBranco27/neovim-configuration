@@ -18,9 +18,9 @@ cmp.setup({
 		format = lspkind.cmp_format({ mode = "symbol_text", maxwidth = 50 }),
 	},
 	mapping = cmp.mapping.preset.insert({
-		["<C-d>"] = cmp.mapping.scroll_docs(-4),
+		["<C-b>"] = cmp.mapping.scroll_docs(-4),
 		["<C-f>"] = cmp.mapping.scroll_docs(4),
-		["<C-r>"] = cmp.mapping.complete({}),
+		["<C-Space>"] = cmp.mapping.complete({}),
 		["<C-y>"] = cmp.mapping.confirm({
 			behavior = cmp.ConfirmBehavior.Insert,
 			select = true,
@@ -45,11 +45,11 @@ cmp.setup({
 		end, { "i", "s" }),
 	}),
 	sources = cmp.config.sources({
+		{ name = "lazydev", group_index = 0 },
 		{ name = "nvim_lsp", priority = 1000 },
 		{ name = "luasnip", priority = 750 },
 		{ name = "buffer", priority = 500 },
 		{ name = "path", priority = 250 },
-		{ name = "nvim_lua" },
 	}),
 })
 

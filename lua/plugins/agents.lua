@@ -179,7 +179,7 @@ local function send_context()
 			)
 		end
 	end
-	local text = table.concat(context, "\n"):gsub("[%z\1-\9\11-\31\127]", " ")
+	local text = table.concat(context, "\n"):gsub("[%z\1-\8\11-\31\127]", " ")
 	if #text > 32000 then
 		return vim.notify("Select less than 32 KB of context")
 	end

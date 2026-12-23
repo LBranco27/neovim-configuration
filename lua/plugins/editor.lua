@@ -36,7 +36,7 @@ return {
 			{ "<C-t>", "<cmd>ToggleTerm<CR>", mode = "t" },
 		},
 	},
-	{ "kkoomen/vim-doge", build = ":DogGenerate" },
+	{ "kkoomen/vim-doge", build = ":call doge#install()" },
 	{ "aklt/plantuml-syntax" },
 	{
 		"akinsho/git-conflict.nvim",

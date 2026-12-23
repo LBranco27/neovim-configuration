@@ -5,7 +5,8 @@ capabilities.general.positionEncodings = { "utf-16" }
 -- Notify servers about external file changes without restarting on every commit.
 capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true
 
-local function on_attach(client, bufnr)
+local function on_attach(args)
+	local client, bufnr = assert(vim.lsp.get_client_by_id(args.data.client_id)), args.buf
 	vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = bufnr, desc = "Go to definition" })
 	vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = bufnr, desc = "Go to declaration" })
 	vim.keymap.set("n", "gi", vim.lsp.buf.implementation, { buffer = bufnr, desc = "Go to implementation" })
@@ -16,12 +17,13 @@ local function on_attach(client, bufnr)
 		vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
 	end
 end
+vim.api.nvim_create_autocmd("LspAttach", { callback = on_attach })
 
 vim.diagnostic.config({
 	virtual_text = { prefix = "\u{25CF}", source = "if_many" },
 	signs = true,
 	update_in_insert = false,
-	float = { border = "rounded", source = "always" },
+	float = { border = "rounded", source = true },
 })
 
 -- Default capabilities for all LSP clients (including those configured elsewhere,
@@ -30,26 +32,15 @@ vim.lsp.config("*", {
 	capabilities = capabilities,
 })
 
-require("languages.python").setup(on_attach)
+require("languages.python").setup()
 
 vim.lsp.config("lua_ls", {
-	on_attach = on_attach,
-	settings = {
-		Lua = {
-			diagnostics = { globals = { "vim" } },
-			workspace = {
-				checkThirdParty = false,
-				library = vim.api.nvim_get_runtime_file("", true),
-			},
-		},
-	},
+	settings = { Lua = { workspace = { checkThirdParty = false } } },
 })
+vim.lsp.config("jsonls", { init_options = { provideFormatter = false } })
 
-for _, name in ipairs({ "gdscript", "ts_ls", "rust_analyzer" }) do
-	vim.lsp.config(name, { on_attach = on_attach })
-end
 -- Godot hosts its own server; languages.godot reconnects when it is available.
-vim.lsp.enable({ "lua_ls", "ts_ls", "rust_analyzer" })
+vim.lsp.enable({ "lua_ls", "ts_ls", "rust_analyzer", "jsonls" })
 
 -- Disable tvm_ffi_navigator (Apache TVM FFI): ffi-navigator is not installed.
 -- Override its filetypes so it can never auto-start, even if re-enabled later.

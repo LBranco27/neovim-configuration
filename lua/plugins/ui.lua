@@ -116,7 +116,7 @@ return {
 				inactive_sections = {
 					lualine_a = { "filename" },
 					lualine_b = {},
-					lualine_c = { "filepath" },
+					lualine_c = {},
 					lualine_x = { "location" },
 					lualine_y = {},
 					lualine_z = {},

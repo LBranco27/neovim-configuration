@@ -66,7 +66,8 @@ Neovim retries while scripts are waiting. The Godot debugger uses port `6006`.
 Run one instance at a time. On exit, messages with `res://file:line` locations
 open in quickfix. Use `:cclose` to dismiss. Saving GDScript runs `gdlint` and
 formats asynchronously with `gdformat`. Scene files are excluded from automatic
-formatting. Lua and Python use StyLua and Ruff; other buffers can use LSP formatting.
+formatting. Lua uses StyLua; Python uses Ruff, which also sorts imports. Other buffers
+can use LSP formatting, except JSON. `:Prettier` formats the current buffer on demand.
 
 ## Sessions and maintenance
 
@@ -77,11 +78,12 @@ are local JSON files under `stdpath('state')`, named `project-<hash>.json`.
 Use `:ProjectSave` and `:ProjectRestore` manually in the launch worktree.
 For recovery, launch with a file argument, arrange the files and run `:ProjectSave`.
 
-This configuration targets Neovim 0.13 on Linux. Keep `git`, `rg`, a C compiler
+This configuration targets Neovim 0.12 on Linux. Keep `git`, `rg`, a C compiler
 and the Tree-sitter CLI available. Use `:InstallParsers` after setup. Use
-`:Mason` to manage `lua-language-server`, `pyright`, `ruff`, `gdtoolkit`,
-`jdtls` and `typescript-language-server`. New Java files attach on first save.
-Python debugging needs `debugpy` in the configured Python environment.
+`:Mason` to manage `lua-language-server`, `json-lsp`, `pyright`, `ruff`, `debugpy`,
+`stylua`, `prettier`, `gdtoolkit`, `jdtls`, `rust-analyzer` and
+`typescript-language-server`. New Java files attach on first save.
+Python debugging uses Mason's `debugpy`, so project environments do not need it.
 
 Use `:Lazy profile` to inspect startup and `:ConformInfo` to check formatters.
 NvimTree ignores Git object and generated directories; `:NvimTreeRefresh`
