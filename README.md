@@ -19,9 +19,18 @@ so `:wq` exits. The leader is `Space`. Press it and pause to see WhichKey.
 | `Space gw` | Choose a Git worktree and open its file picker in a new tab |
 | `Space gh` | Send hunks to quickfix; use `]q` and `[q` across files |
 | `]c` / `[c` | Next / previous hunk in this file |
+| `]r` / `[r` | Next / previous use of the symbol under the cursor |
+| `gf` in a terminal | Open the `path:line` under the cursor in a code window |
 
 `Space ff` includes dotfiles, plus `.env`, `envs/`, `_current_task/` and
 `current_task.md` when they are ignored or symlinked.
+
+To edit every match of a word at once, press `zq*` on it, then `gvc` and type.
+For part of the file, press `*`, select the lines, then `zqgn` and `gvc`. `Esc`
+clears the extra cursors; one `u` undoes the edit.
+
+In kitty, images open in the editor and show inside Markdown. PNG works as is;
+other formats need ImageMagick.
 
 In languages with Tree-sitter queries, select a function with `vaf` or its
 body with `vif`. Use `vac` and `vic` for classes. `Space jnf` and `Space jpf`
@@ -84,11 +93,16 @@ For recovery, launch with a file argument, arrange the files and run `:ProjectSa
 
 This configuration targets Neovim 0.13 on Linux. Keep `git`, `rg`, a C compiler
 and the Tree-sitter CLI available. Use `:InstallParsers` after setup. Use
-`:Mason` to manage `lua-language-server`, `json-lsp`, `pyright`, `ruff`, `debugpy`,
+`:Mason` to manage `lua-language-server`, `json-lsp`, `ty`, `pyright`, `ruff`, `debugpy`,
 `stylua`, `prettier`, `gdtoolkit`, `rust-analyzer` and `typescript-language-server`.
 Mason installs Python tools from PyPI, not the global pip index. Tools on `PATH`, such
 as a project's own `ruff`, win over Mason's. Python debugging uses Mason's `debugpy`,
-so project environments do not need it. Pyright uses the nearest `.venv` above a file.
+so project environments do not need it.
+
+The nearest `.venv` in or above the current directory goes first on `PATH`, so terminals,
+agents and tools use it. Without one, or with an environment already active, `PATH` stays
+as it was. `ty` checks types with the nearest `.venv` above a file. To go back to Pyright,
+replace `"ty"` with `"pyright"` in the last line of `setup` in `lua/languages/python.lua`.
 
 Use `:Lazy profile` to inspect startup and `:ConformInfo` to check formatters.
 NvimTree ignores Git object and generated directories; `:NvimTreeRefresh`

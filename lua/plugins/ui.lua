@@ -1,3 +1,26 @@
+-- Agents print path:line. Opens it in a code window and keeps their split in view.
+local function open_path_under_cursor(terminal)
+	local name = vim.fn.expand("<cfile>")
+	local line = vim.fn.expand("<cWORD>"):match(vim.pesc(name) .. ":(%d+)") or 1
+	local path = vim.fn.fnamemodify(name, ":p")
+	if vim.fn.filereadable(path) == 0 then
+		path = vim.fn.systemlist({ "rg", "--files", "-g", "**/" .. name, "." })[1] or ""
+	end
+	if vim.fn.filereadable(path) == 0 then
+		return vim.notify("No file under cursor")
+	end
+	if terminal:is_floating() then
+		terminal:hide()
+	end
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+		if vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" then
+			vim.api.nvim_set_current_win(win)
+			break
+		end
+	end
+	vim.cmd(("drop +%s %s"):format(line, vim.fn.fnameescape(path)))
+end
+
 return {
 	{ "ellisonleao/gruvbox.nvim", priority = 1000 },
 	{ "nvim-tree/nvim-web-devicons" },
@@ -145,6 +168,9 @@ return {
 				},
 				indent = { enabled = true, animate = { enabled = false } },
 				zen = { enabled = true },
+				words = { enabled = true },
+				image = { enabled = true },
+				styles = { terminal = { keys = { gf = open_path_under_cursor } } },
 			})
 		end,
 	},

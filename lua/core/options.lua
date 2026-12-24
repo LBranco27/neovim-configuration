@@ -1,4 +1,6 @@
 vim.opt.wrap = false
+vim.opt.linebreak = true
+vim.opt.breakindent = true
 vim.opt.autoread = true
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1

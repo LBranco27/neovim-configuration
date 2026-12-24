@@ -10,6 +10,13 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
 	end,
 })
 
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "markdown",
+	callback = function()
+		vim.opt_local.wrap = true
+	end,
+})
+
 vim.api.nvim_create_user_command("UpdateAll", function()
 	-- These commands own their jobs and report their results independently.
 	for _, command in ipairs({ "Lazy update", "MasonUpdate", "TSUpdate" }) do
