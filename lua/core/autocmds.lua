@@ -1,16 +1,3 @@
--- Terminal edits do not always produce FocusGained. NvimTree handles its own changes.
-vim.api.nvim_create_autocmd({ "TermLeave", "BufEnter", "FocusGained" }, {
-	callback = function(args)
-		if args.event == "BufEnter" then
-			if vim.bo[args.buf].buftype == "" then
-				vim.cmd("silent! checktime " .. args.buf)
-			end
-		else
-			vim.cmd("silent! checktime")
-		end
-	end,
-})
-
 vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
 	callback = function()
 		if vim.w.task_highlight then

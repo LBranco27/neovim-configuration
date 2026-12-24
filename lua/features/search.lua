@@ -9,7 +9,17 @@ local function project()
 	return { cwd = vim.fs.root(0, { ".git" }) or vim.fn.getcwd() }
 end
 
-picker("ff", "find_files", "Find files")
+picker("ff", "find_files", "Find files", function()
+	-- The second pass lists symlinked and ignored paths, which the first one skips.
+	return {
+		find_command = {
+			"sh",
+			"-c",
+			[[rg --files --hidden --glob '!.git' --glob '!/{.env,envs,_current_task,current_task.md}'
+			rg --files --hidden --no-ignore --glob '!.git' .env envs _current_task current_task.md]],
+		},
+	}
+end)
 picker("fg", "live_grep", "Grep files")
 picker("fG", "live_grep", "Grep in directory", function()
 	local path = vim.fn.expand("%:p:h")

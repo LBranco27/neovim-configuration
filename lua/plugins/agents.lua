@@ -311,6 +311,8 @@ return {
 	{
 		"nickjvandyke/opencode.nvim",
 		branch = "main",
+		-- Later commits drop ask, select and command, which the maps below call.
+		pin = true,
 		config = function()
 			---@type opencode.Opts
 			vim.g.opencode_opts = {

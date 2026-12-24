@@ -125,10 +125,11 @@ end, { desc = "Restore this project's file layout" })
 api.nvim_create_autocmd("VimEnter", {
 	nested = true,
 	callback = function()
-		if #api.nvim_list_uis() == 0 then
+		-- The tree would keep Neovim open after :wq on a commit message, a diff or piped text.
+		if #api.nvim_list_uis() == 0 or api.nvim_buf_get_name(0) ~= "" or vim.bo.modified then
 			return
 		end
-		if automatic and api.nvim_buf_get_name(0) == "" and not vim.bo.modified and vim.v.this_session == "" then
+		if automatic and vim.v.this_session == "" then
 			local ok, err = pcall(restore)
 			if not ok then
 				vim.notify("Project session: " .. tostring(err), vim.log.levels.WARN)

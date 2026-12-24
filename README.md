@@ -1,8 +1,8 @@
 # Neovim
 
 Start `nvim` in a Git worktree to resume its files. Use `nvim path/to/file` to
-open a file directly and leave the saved session alone. The leader is `Space`.
-Press it and pause to see WhichKey.
+open a file directly and leave the saved session alone; the tree then stays closed,
+so `:wq` exits. The leader is `Space`. Press it and pause to see WhichKey.
 
 ## Find and navigate
 
@@ -15,9 +15,13 @@ Press it and pause to see WhichKey.
 | `Space ff` / `Space fg` / `Space fG` | Find files / live grep / grep the current directory or selected tree node |
 | `Space e` / `Space fd` | Show line diagnostics / list workspace diagnostics |
 | `Space td` / `Space ti` / `Space tz` | Toggle inline diagnostic text / buffer inlay hints / zen mode |
+| `Space cd` | Write a docstring for the function under the cursor |
 | `Space gw` | Choose a Git worktree and open its file picker in a new tab |
 | `Space gh` | Send hunks to quickfix; use `]q` and `[q` across files |
 | `]c` / `[c` | Next / previous hunk in this file |
+
+`Space ff` includes dotfiles, plus `.env`, `envs/`, `_current_task/` and
+`current_task.md` when they are ignored or symlinked.
 
 In languages with Tree-sitter queries, select a function with `vaf` or its
 body with `vif`. Use `vac` and `vic` for classes. `Space jnf` and `Space jpf`
@@ -78,12 +82,13 @@ are local JSON files under `stdpath('state')`, named `project-<hash>.json`.
 Use `:ProjectSave` and `:ProjectRestore` manually in the launch worktree.
 For recovery, launch with a file argument, arrange the files and run `:ProjectSave`.
 
-This configuration targets Neovim 0.12 on Linux. Keep `git`, `rg`, a C compiler
+This configuration targets Neovim 0.13 on Linux. Keep `git`, `rg`, a C compiler
 and the Tree-sitter CLI available. Use `:InstallParsers` after setup. Use
 `:Mason` to manage `lua-language-server`, `json-lsp`, `pyright`, `ruff`, `debugpy`,
-`stylua`, `prettier`, `gdtoolkit`, `jdtls`, `rust-analyzer` and
-`typescript-language-server`. New Java files attach on first save.
-Python debugging uses Mason's `debugpy`, so project environments do not need it.
+`stylua`, `prettier`, `gdtoolkit`, `rust-analyzer` and `typescript-language-server`.
+Mason installs Python tools from PyPI, not the global pip index. Tools on `PATH`, such
+as a project's own `ruff`, win over Mason's. Python debugging uses Mason's `debugpy`,
+so project environments do not need it. Pyright uses the nearest `.venv` above a file.
 
 Use `:Lazy profile` to inspect startup and `:ConformInfo` to check formatters.
 NvimTree ignores Git object and generated directories; `:NvimTreeRefresh`
@@ -91,13 +96,13 @@ forces a refresh. Large files skip highlighting, completion and diagnostics.
 Commits on the same branch leave LSP clients running. On a named branch
 change the current buffer's clients restart when the buffer or editor regains focus.
 
-`:UpdateAll` starts plugin, registry and parser updates. Check each job for
-errors. Mason's registry refresh leaves installed tools at their existing
-versions. To roll back plugin changes, restore the desired `lazy-lock.json`
-from version control, then run `:Lazy restore` and restart. For configuration
-recovery, use `nvim --clean` and restore `init.vim`, `lua/` and the filetype
-scripts from the same revision after saving local edits.
+`:UpdateAll` starts plugin, registry and parser updates. Check each job for errors.
+`opencode.nvim` is pinned in `lua/plugins/agents.lua` and stays put. Mason's registry
+refresh leaves installed tools at their existing versions. To roll back plugin changes,
+restore the desired `lazy-lock.json` from version control, then run `:Lazy restore` and
+restart. For configuration recovery, use `nvim --clean` and restore `init.vim` and
+`lua/` from the same revision after saving local edits.
 
 `init.vim` loads `lua/core/`. Plugin specifications live in `lua/plugins/`,
-editor workflows in `lua/features/`, and language setup in `lua/languages/`
-and `ftplugin/`. See [best_commands.txt](best_commands.txt) for command reminders.
+editor workflows in `lua/features/`, and language setup in `lua/languages/`.
+See [best_commands.txt](best_commands.txt) for command reminders.

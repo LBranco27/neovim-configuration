@@ -7,7 +7,6 @@ return {
 			require("features.harpoon")
 		end,
 	},
-	{ "mbbill/undotree", cmd = "UndotreeToggle" },
 	{
 		"lewis6991/gitsigns.nvim",
 		config = function()
@@ -26,18 +25,7 @@ return {
 			require("features.treesitter")
 		end,
 	},
-	{
-		"akinsho/toggleterm.nvim",
-		version = "*",
-		cmd = "ToggleTerm",
-		opts = {},
-		keys = {
-			{ "<C-t>", "<cmd>ToggleTerm direction=float<CR>", desc = "Floating terminal" },
-			{ "<C-t>", "<cmd>ToggleTerm<CR>", mode = "t" },
-		},
-	},
 	{ "kkoomen/vim-doge", build = ":call doge#install()" },
-	{ "aklt/plantuml-syntax" },
 	{
 		"akinsho/git-conflict.nvim",
 		version = "*",

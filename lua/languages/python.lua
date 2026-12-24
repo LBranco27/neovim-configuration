@@ -7,6 +7,13 @@ function M.setup()
 		end,
 	})
 	vim.lsp.config("pyright", {
+		-- Worktrees have their own .venv, whichever one Neovim was started from.
+		before_init = function(_, config)
+			local venv = config.root_dir and vim.fs.find(".venv", { path = config.root_dir, upward = true })[1]
+			if venv then
+				config.settings.python.pythonPath = venv .. "/bin/python"
+			end
+		end,
 		settings = {
 			python = { analysis = { autoImportCompletions = true, typeCheckingMode = "basic" } },
 		},

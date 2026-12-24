@@ -13,7 +13,7 @@ return {
 				end
 				-- load all default keymaps
 				api.map.on_attach.default(bufnr)
-				-- drop nvim-tree's <C-t> so the global toggleterm <C-t> works in the tree
+				-- drop nvim-tree's <C-t> so the global terminal <C-t> works in the tree
 				pcall(vim.keymap.del, "n", "<C-t>", { buffer = bufnr })
 				-- remap nvim-tree's "open in new tab" to <C-o>
 				vim.keymap.set("n", "<C-o>", api.node.open.tab, opts("Open: In New Tab"))
@@ -121,7 +121,6 @@ return {
 					lualine_y = {},
 					lualine_z = {},
 				},
-				winbar = { lualine_c = { require("features.scope").current } },
 				tabline = {},
 				extensions = {},
 			})

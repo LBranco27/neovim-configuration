@@ -1,5 +1,14 @@
 return {
-	{ "mason-org/mason.nvim", build = ":MasonUpdate", opts = {} },
+	{
+		"mason-org/mason.nvim",
+		build = ":MasonUpdate",
+		opts = {
+			-- Tools from an active project environment win over Mason's.
+			PATH = "append",
+			-- The global pip index is private and its login expires.
+			pip = { install_args = { "--index-url", "https://pypi.org/simple" } },
+		},
+	},
 	{
 		"neovim/nvim-lspconfig",
 		dependencies = { "mason-org/mason.nvim", "hrsh7th/cmp-nvim-lsp" },
@@ -12,8 +21,6 @@ return {
 		ft = "lua",
 		opts = { library = { { path = "snacks.nvim", words = { "Snacks" } } } },
 	},
-	-- ftplugin/java.lua loads this on attachment without replaying FileType.
-	{ "mfussenegger/nvim-jdtls", lazy = true },
 	{
 		"stevearc/conform.nvim",
 		event = { "BufReadPre", "BufNewFile" },

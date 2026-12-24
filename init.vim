@@ -17,6 +17,8 @@ augroup ColorschemePreferences
   autocmd!
   autocmd ColorScheme * highlight Normal     ctermbg=NONE guibg=NONE
   autocmd ColorScheme * highlight SignColumn ctermbg=NONE guibg=NONE
+  autocmd ColorScheme * highlight WinBar     ctermbg=NONE guibg=NONE
+  autocmd ColorScheme * highlight WinBarNC   ctermbg=NONE guibg=NONE
   autocmd ColorScheme * highlight Todo       ctermbg=NONE guibg=NONE
 augroup END
 
