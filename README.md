@@ -107,6 +107,12 @@ replace `"ty"` with `"pyright"` in the last line of `setup` in `lua/languages/py
 Use `:Lazy profile` to inspect startup and `:ConformInfo` to check formatters.
 NvimTree ignores Git object and generated directories; `:NvimTreeRefresh`
 forces a refresh. Large files skip highlighting, completion and diagnostics.
+
+NvimTree uses 23% of the editor width, clamped to 20-45 columns. To keep a
+fixed width after opening, remove its `VimResized` block in `lua/plugins/ui.lua`.
+If an older session gets stuck after a `configure_width` error, run `:NvimTreeClose`,
+resize the terminal and restore its size, then run `:NvimTreeOpen`.
+
 Commits on the same branch leave LSP clients running. On a named branch
 change the current buffer's clients restart when the buffer or editor regains focus.
 

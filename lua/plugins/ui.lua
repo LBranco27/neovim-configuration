@@ -41,13 +41,13 @@ return {
 				-- remap nvim-tree's "open in new tab" to <C-o>
 				vim.keymap.set("n", "<C-o>", api.node.open.tab, opts("Open: In New Tab"))
 			end
+			local function tree_width()
+				return math.max(20, math.min(45, math.floor(vim.o.columns * 0.23)))
+			end
+
 			require("nvim-tree").setup({
 				on_attach = on_attach,
-				view = {
-					width = function()
-						return math.max(20, math.min(45, math.floor(vim.o.columns * 0.23)))
-					end,
-				},
+				view = { width = tree_width },
 				hijack_netrw = false,
 				disable_netrw = true,
 				renderer = { group_empty = true },
@@ -72,9 +72,9 @@ return {
 			})
 			vim.api.nvim_create_autocmd("VimResized", {
 				callback = function()
-					local tree = require("nvim-tree.api").tree
-					if tree.is_visible() then
-						tree.resize()
+					local win = require("nvim-tree.api").tree.winid()
+					if win then
+						vim.api.nvim_win_resize(win, tree_width(), -1, {})
 					end
 				end,
 			})
