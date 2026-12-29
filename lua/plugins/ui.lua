@@ -1,14 +1,22 @@
--- Agents print path:line. Opens it in a code window and keeps their split in view.
-local function open_path_under_cursor(terminal)
+local function find_path_under_cursor()
 	local name = vim.fn.expand("<cfile>")
-	local line = vim.fn.expand("<cWORD>"):match(vim.pesc(name) .. ":(%d+)") or 1
 	local path = vim.fn.fnamemodify(name, ":p")
 	if vim.fn.filereadable(path) == 0 then
 		path = vim.fn.systemlist({ "rg", "--files", "-g", "**/" .. name, "." })[1] or ""
 	end
-	if vim.fn.filereadable(path) == 0 then
+	if vim.fn.filereadable(path) == 1 then
+		return path
+	end
+end
+
+-- Agents print path:line. Opens it in a code window and keeps their split in view.
+local function open_path_under_cursor(terminal)
+	local path = find_path_under_cursor()
+	if not path then
 		return vim.notify("No file under cursor")
 	end
+	local name = vim.fn.expand("<cfile>")
+	local line = vim.fn.expand("<cWORD>"):match(vim.pesc(name) .. ":(%d+)") or 1
 	if terminal:is_floating() then
 		terminal:hide()
 	end
@@ -19,6 +27,24 @@ local function open_path_under_cursor(terminal)
 		end
 	end
 	vim.cmd(("drop +%s %s"):format(line, vim.fn.fnameescape(path)))
+end
+
+local function preview_image_under_cursor()
+	local path = find_path_under_cursor()
+	if not path or not Snacks.image.supports_file(path) then
+		return vim.notify("No image under cursor")
+	end
+	local win = Snacks.win({
+		width = 0.8,
+		height = 0.8,
+		border = "rounded",
+		title = vim.fs.basename(path),
+		keys = { ["<Esc>"] = "close" },
+	})
+	-- A new buffer each time: an image buffer shown again stays blank.
+	-- Snacks caches by path; clear it so an overwritten PNG shows its new content.
+	Snacks.image.image.clear()
+	Snacks.image.buf.attach(win.buf, { src = path })
 end
 
 return {
@@ -170,7 +196,7 @@ return {
 				zen = { enabled = true },
 				words = { enabled = true },
 				image = { enabled = true },
-				styles = { terminal = { keys = { gf = open_path_under_cursor } } },
+				styles = { terminal = { keys = { gf = open_path_under_cursor, K = preview_image_under_cursor } } },
 			})
 		end,
 	},

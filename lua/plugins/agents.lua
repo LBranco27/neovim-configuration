@@ -1,4 +1,6 @@
 local opencode_cmd = "opencode"
+-- Images in the agents' terminals. false runs plain `claude` and leaves OpenCode with block images.
+local agent_images = vim.env.KITTY_WINDOW_ID ~= nil
 local snacks_terminal_opts = {
 	win = {
 		position = "right",
@@ -40,6 +42,12 @@ local function get_claude_terminal_bufnr()
 	if ok and type(terminal.get_active_terminal_bufnr) == "function" then
 		return terminal.get_active_terminal_bufnr()
 	end
+end
+
+---Process id of claude, which runs under a wrapper when thumbnails are on.
+local function get_claude_pid(bufnr)
+	local pid = vim.fn.jobpid(vim.bo[bufnr].channel)
+	return agent_images and vim.api.nvim_get_proc_children(pid)[1] or pid
 end
 
 local function get_claude_terminal_state()
@@ -100,7 +108,7 @@ end
 local function type_claude_mention(bufnr)
 	local first, last = vim.fn.line("v"), vim.fn.line(".")
 	first, last = math.min(first, last), math.max(first, last)
-	local claude_cwd = vim.uv.fs_readlink("/proc/" .. vim.fn.jobpid(vim.bo[bufnr].channel) .. "/cwd")
+	local claude_cwd = vim.uv.fs_readlink("/proc/" .. get_claude_pid(bufnr) .. "/cwd")
 	local file = vim.api.nvim_buf_get_name(0)
 	local path = claude_cwd and vim.fs.relpath(claude_cwd, file) or file
 	local range = first == last and ("#L" .. first) or ("#L%d-%d"):format(first, last)
@@ -121,6 +129,11 @@ local function get_opencode_terminal_state()
 
 	local opencode_terminal = terminal.get(opencode_cmd, { create = false })
 	return get_terminal_state(opencode_terminal and opencode_terminal.buf)
+end
+
+local function is_agent_terminal(bufnr)
+	local terminal = vim.b[bufnr].snacks_terminal
+	return bufnr == get_claude_terminal_bufnr() or (terminal ~= nil and terminal.cmd == opencode_cmd)
 end
 
 local function current_agent()
@@ -294,7 +307,7 @@ return {
 		"coder/claudecode.nvim",
 		dependencies = { "folke/snacks.nvim" },
 		opts = {
-			terminal_cmd = "claude",
+			terminal_cmd = agent_images and vim.fn.stdpath("config") .. "/scripts/claude_images.py" or "claude",
 			focus_after_send = false,
 			terminal = {
 				provider = "snacks",
@@ -306,6 +319,9 @@ return {
 		},
 		config = function(_, opts)
 			require("claudecode").setup(opts)
+			if agent_images then
+				require("features.agent_images").setup(is_agent_terminal)
+			end
 		end,
 	},
 	{

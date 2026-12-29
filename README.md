@@ -21,6 +21,7 @@ so `:wq` exits. The leader is `Space`. Press it and pause to see WhichKey.
 | `]c` / `[c` | Next / previous hunk in this file |
 | `]r` / `[r` | Next / previous use of the symbol under the cursor |
 | `gf` in a terminal | Open the `path:line` under the cursor in a code window |
+| `K` in a terminal | Preview the image path under the cursor; `q` or `Esc` closes it |
 
 `Space ff` includes dotfiles, plus `.env`, `envs/`, `_current_task/` and
 `current_task.md` when they are ignored or symlinked.
@@ -31,6 +32,13 @@ clears the extra cursors; one `u` undoes the edit.
 
 In kitty, images open in the editor and show inside Markdown. PNG works as is;
 other formats need ImageMagick.
+
+Claude and OpenCode also show images in their terminals in kitty.
+`lua/features/agent_images.lua` passes them on. Claude needs fullscreen mode
+(`/tui fullscreen`) and runs through `scripts/claude_images.py`, which identifies the terminal
+as kitty. OpenCode needs `"image_preview": true` and `"verbosity": "medium"` under `session` in
+its `cli.json`; it shows the images attached or read by a tool. If an update breaks their
+display, set `agent_images = false` in `lua/plugins/agents.lua`.
 
 In languages with Tree-sitter queries, select a function with `vaf` or its
 body with `vif`. Use `vac` and `vic` for classes. `Space jnf` and `Space jpf`
