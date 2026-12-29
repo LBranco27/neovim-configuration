@@ -21,7 +21,8 @@ so `:wq` exits. The leader is `Space`. Press it and pause to see WhichKey.
 | `]c` / `[c` | Next / previous hunk in this file |
 | `]r` / `[r` | Next / previous use of the symbol under the cursor |
 | `gf` in a terminal | Open the `path:line` under the cursor in a code window |
-| `K` in a terminal | Preview the image path under the cursor; `q` or `Esc` closes it |
+| `K` in a terminal | Preview the image path under the cursor; `q` or `Esc` closes it. Outside kitty it opens the default app |
+| `gx` | Open the path under the cursor in the default app; select a path that wraps first |
 
 `Space ff` includes dotfiles, plus `.env`, `envs/`, `_current_task/` and
 `current_task.md` when they are ignored or symlinked.

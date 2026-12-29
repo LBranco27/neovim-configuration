@@ -34,6 +34,9 @@ local function preview_image_under_cursor()
 	if not path or not Snacks.image.supports_file(path) then
 		return vim.notify("No image under cursor")
 	end
+	if not Snacks.image.supports_terminal() then
+		return vim.ui.open(path)
+	end
 	local win = Snacks.win({
 		width = 0.8,
 		height = 0.8,
