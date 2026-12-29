@@ -357,6 +357,13 @@ return {
 				agent_router_state.last_toggled_agent = "opencode"
 				require("snacks.terminal").toggle(opencode_cmd, snacks_terminal_opts)
 			end
+			-- The maps find the terminal by its command, so the arguments become part of it.
+			vim.api.nvim_create_user_command("OpenCode", function(opts)
+				if opts.args ~= "" then
+					opencode_cmd = "opencode " .. opts.args
+				end
+				toggle_opencode()
+			end, { nargs = "*", desc = "Toggle opencode, or open it with arguments" })
 			vim.keymap.set({ "n", "t" }, "<C-.>", toggle_opencode, { desc = "Toggle opencode" })
 			vim.keymap.set("n", "<leader>.", toggle_opencode, { desc = "Toggle opencode" })
 			vim.keymap.set({ "n", "t" }, "<F12>", toggle_opencode, { desc = "Toggle opencode" })
